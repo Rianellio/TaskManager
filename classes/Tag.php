@@ -58,25 +58,32 @@ final class Tag
         $st = Database::get()->prepare(
             'SELECT g.name FROM task_tags tt JOIN tags g ON g.idTag = tt.idTag WHERE tt.idTask = ? ORDER BY g.name'
         );
-        $st->execute([$taskId]);
+        $st->bindValue(1, $taskId, PDO::PARAM_INT);
+        $st->execute();
         return $st->fetchAll(PDO::FETCH_COLUMN);
     }
 
     public static function syncTask(int $taskId, array $names): void
     {
         $db = Database::get();
-        $db->prepare('DELETE FROM task_tags WHERE idTask = ?')->execute([$taskId]);
+        $delete = $db->prepare('DELETE FROM task_tags WHERE idTask = ?');
+        $delete->bindValue(1, $taskId, PDO::PARAM_INT);
+        $delete->execute();
         $find = $db->prepare('SELECT idTag FROM tags WHERE name = ?');
         $insert = $db->prepare('INSERT INTO tags (name) VALUES (?)');
         $link = $db->prepare('INSERT INTO task_tags (idTask, idTag) VALUES (?, ?)');
         foreach ($names as $name) {
-            $find->execute([$name]);
+            $find->bindValue(1, $name, PDO::PARAM_STR);
+            $find->execute();
             $tagId = $find->fetchColumn();
             if ($tagId === false) {
-                $insert->execute([$name]);
+                $insert->bindValue(1, $name, PDO::PARAM_STR);
+                $insert->execute();
                 $tagId = $db->lastInsertId();
             }
-            $link->execute([$taskId, (int)$tagId]);
+            $link->bindValue(1, $taskId, PDO::PARAM_INT);
+            $link->bindValue(2, (int)$tagId, PDO::PARAM_INT);
+            $link->execute();
         }
     }
 
@@ -93,18 +100,22 @@ final class Tag
             return 'Tag name cannot contain a comma.';
         }
         $st = Database::get()->prepare('SELECT 1 FROM tags WHERE name = ?');
-        $st->execute([$name]);
+        $st->bindValue(1, $name, PDO::PARAM_STR);
+        $st->execute();
         if ($st->fetchColumn()) {
             return 'This tag already exists.';
         }
-        Database::get()->prepare('INSERT INTO tags (name) VALUES (?)')->execute([$name]);
+        $st = Database::get()->prepare('INSERT INTO tags (name) VALUES (?)');
+        $st->bindValue(1, $name, PDO::PARAM_STR);
+        $st->execute();
         return null;
     }
 
     public static function delete(int $id): bool
     {
         $st = Database::get()->prepare('DELETE FROM tags WHERE idTag = ?');
-        $st->execute([$id]);
+        $st->bindValue(1, $id, PDO::PARAM_INT);
+        $st->execute();
         return $st->rowCount() > 0;
     }
 }

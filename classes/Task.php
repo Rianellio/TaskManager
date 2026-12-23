@@ -40,7 +40,8 @@ final class Task
     public static function find(int $id): ?self
     {
         $st = Database::get()->prepare('SELECT * FROM tasks WHERE idTask = ?');
-        $st->execute([$id]);
+        $st->bindValue(1, $id, PDO::PARAM_INT);
+        $st->execute();
         $row = $st->fetch();
         if (!$row) {
             return null;
@@ -65,7 +66,8 @@ final class Task
     public static function exists(int $id): bool
     {
         $st = Database::get()->prepare('SELECT 1 FROM tasks WHERE idTask = ?');
-        $st->execute([$id]);
+        $st->bindValue(1, $id, PDO::PARAM_INT);
+        $st->execute();
         return (bool)$st->fetchColumn();
     }
 
@@ -161,18 +163,20 @@ final class Task
         $db->beginTransaction();
         try {
             if ($this->id === null) {
-                $db->prepare(
+                $st = $db->prepare(
                     'INSERT INTO tasks (title, description, dueDate, progress, idPriority, idStatus, idCategory, completedAt, archived)
                      VALUES (:title, :description, :dueDate, :progress, :idPriority, :idStatus, :idCategory, :completedAt, :archived)'
-                )->execute($data);
+                );
+                Database::bind($st, $data)->execute();
                 $this->id = (int)$db->lastInsertId();
             } else {
-                $db->prepare(
+                $st = $db->prepare(
                     'UPDATE tasks SET title = :title, description = :description, dueDate = :dueDate, progress = :progress,
                          idPriority = :idPriority, idStatus = :idStatus, idCategory = :idCategory,
                          completedAt = :completedAt, archived = :archived, updatedAt = NOW()
                      WHERE idTask = :id'
-                )->execute($data + ['id' => $this->id]);
+                );
+                Database::bind($st, $data + ['id' => $this->id])->execute();
             }
             Tag::syncTask($this->id, $this->tags);
             $db->commit();
@@ -200,7 +204,12 @@ final class Task
                 updatedAt = NOW()
              WHERE idTask = :id"
         );
-        $st->execute(['s1' => $statusId, 's2' => $statusId, 's3' => $statusId, 's4' => $statusId, 'id' => $id]);
+        $st->bindValue(':s1', $statusId, PDO::PARAM_INT);
+        $st->bindValue(':s2', $statusId, PDO::PARAM_INT);
+        $st->bindValue(':s3', $statusId, PDO::PARAM_INT);
+        $st->bindValue(':s4', $statusId, PDO::PARAM_INT);
+        $st->bindValue(':id', $id, PDO::PARAM_INT);
+        $st->execute();
         return $st->rowCount() > 0;
     }
 
@@ -211,14 +220,16 @@ final class Task
             ? "UPDATE tasks SET archived = 1, updatedAt = NOW() WHERE idTask = ? AND archived = 0 AND idStatus IN ($finished)"
             : 'UPDATE tasks SET archived = 0, updatedAt = NOW() WHERE idTask = ? AND archived = 1';
         $st = Database::get()->prepare($sql);
-        $st->execute([$id]);
+        $st->bindValue(1, $id, PDO::PARAM_INT);
+        $st->execute();
         return $st->rowCount() > 0;
     }
 
     public static function delete(int $id): bool
     {
         $st = Database::get()->prepare('DELETE FROM tasks WHERE idTask = ?');
-        $st->execute([$id]);
+        $st->bindValue(1, $id, PDO::PARAM_INT);
+        $st->execute();
         return $st->rowCount() > 0;
     }
 
@@ -276,7 +287,7 @@ final class Task
         $order = str_replace('{dir}', strtoupper($f['dir']), self::SORTS[$f['sort']]);
         $sql = self::SELECT . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . " ORDER BY $order, t.idTask DESC";
         $st = Database::get()->prepare($sql);
-        $st->execute($params);
+        Database::bind($st, $params)->execute();
         return $st->fetchAll();
     }
 
@@ -296,7 +307,8 @@ final class Task
                 AND t.dueDate BETWEEN CURDATE() AND CURDATE() + INTERVAL :days DAY
              ORDER BY t.dueDate, t.idPriority"
         );
-        $st->execute(['days' => $days]);
+        $st->bindValue(':days', $days, PDO::PARAM_INT);
+        $st->execute();
         return $st->fetchAll();
     }
 

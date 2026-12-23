@@ -17,4 +17,17 @@ final class Database
         }
         return self::$pdo;
     }
+
+    public static function bind(PDOStatement $st, array $params): PDOStatement
+    {
+        foreach ($params as $key => $value) {
+            $type = match (true) {
+                is_int($value) => PDO::PARAM_INT,
+                $value === null => PDO::PARAM_NULL,
+                default => PDO::PARAM_STR,
+            };
+            $st->bindValue(is_int($key) ? $key + 1 : ':' . $key, $value, $type);
+        }
+        return $st;
+    }
 }

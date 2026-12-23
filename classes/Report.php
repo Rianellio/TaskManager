@@ -50,7 +50,7 @@ final class Report
     private function rows(string $sql): array
     {
         $st = Database::get()->prepare($sql);
-        $st->execute($this->params);
+        Database::bind($st, $this->params)->execute();
         return array_map(function (array $row): array {
             foreach ($row as $key => $value) {
                 if ($key !== 'label' && $key !== 'month' && $value !== null && is_numeric($value)) {

@@ -23,7 +23,8 @@ final class Category
     public static function exists(int $id): bool
     {
         $st = Database::get()->prepare('SELECT 1 FROM categories WHERE idCategory = ?');
-        $st->execute([$id]);
+        $st->bindValue(1, $id, PDO::PARAM_INT);
+        $st->execute();
         return (bool)$st->fetchColumn();
     }
 
@@ -37,7 +38,8 @@ final class Category
             return 'Category name must be 50 characters or fewer.';
         }
         $st = Database::get()->prepare('SELECT idCategory FROM categories WHERE name = ?');
-        $st->execute([$name]);
+        $st->bindValue(1, $name, PDO::PARAM_STR);
+        $st->execute();
         $existing = $st->fetchColumn();
         if ($existing !== false && (int)$existing !== $ignoreId) {
             return 'A category with this name already exists.';
@@ -49,7 +51,9 @@ final class Category
     {
         $error = self::validateName($name);
         if ($error === null) {
-            Database::get()->prepare('INSERT INTO categories (name) VALUES (?)')->execute([$name]);
+            $st = Database::get()->prepare('INSERT INTO categories (name) VALUES (?)');
+            $st->bindValue(1, $name, PDO::PARAM_STR);
+            $st->execute();
         }
         return $error;
     }
@@ -61,7 +65,10 @@ final class Category
         }
         $error = self::validateName($name, $id);
         if ($error === null) {
-            Database::get()->prepare('UPDATE categories SET name = ? WHERE idCategory = ?')->execute([$name, $id]);
+            $st = Database::get()->prepare('UPDATE categories SET name = ? WHERE idCategory = ?');
+            $st->bindValue(1, $name, PDO::PARAM_STR);
+            $st->bindValue(2, $id, PDO::PARAM_INT);
+            $st->execute();
         }
         return $error;
     }
@@ -69,7 +76,8 @@ final class Category
     public static function delete(int $id): bool
     {
         $st = Database::get()->prepare('DELETE FROM categories WHERE idCategory = ?');
-        $st->execute([$id]);
+        $st->bindValue(1, $id, PDO::PARAM_INT);
+        $st->execute();
         return $st->rowCount() > 0;
     }
 }

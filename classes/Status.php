@@ -30,7 +30,8 @@ final class Status
     public static function exists(int $id): bool
     {
         $st = Database::get()->prepare('SELECT 1 FROM statuses WHERE idStatus = ?');
-        $st->execute([$id]);
+        $st->bindValue(1, $id, PDO::PARAM_INT);
+        $st->execute();
         return (bool)$st->fetchColumn();
     }
 
