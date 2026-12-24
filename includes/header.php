@@ -19,7 +19,7 @@ if ($current === 'task.php' && isset($_GET['id'])) {
 <title><?= e($pageTitle ?? 'Task Manager') ?> – Task Manager</title>
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/public-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=2">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>

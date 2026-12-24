@@ -5,6 +5,6 @@
 <?php foreach ($scripts ?? [] as $src): ?>
 <script src="<?= e($src) ?>"></script>
 <?php endforeach; ?>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/app.js?v=2"></script>
 </body>
 </html>
