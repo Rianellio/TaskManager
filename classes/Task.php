@@ -10,9 +10,21 @@ final class Task
         'status' => 't.idStatus {dir}',
         'created' => 't.creationDate {dir}',
         'updated' => 't.updatedAt {dir}',
+        'color' => 't.color IS NULL, FIELD(t.color, \'red\', \'orange\', \'yellow\', \'green\', \'teal\', \'blue\', \'violet\', \'gray\') {dir}',
     ];
 
-    private const SELECT = 'SELECT t.idTask, t.title, t.description, t.dueDate, t.progress, t.archived,
+    public const COLORS = [
+        'red' => 'Red',
+        'orange' => 'Orange',
+        'yellow' => 'Yellow',
+        'green' => 'Green',
+        'teal' => 'Teal',
+        'blue' => 'Blue',
+        'violet' => 'Violet',
+        'gray' => 'Gray',
+    ];
+
+    private const SELECT = 'SELECT t.idTask, t.title, t.description, t.dueDate, t.progress, t.color, t.archived,
             t.creationDate, t.updatedAt, t.completedAt, t.idStatus, s.status, t.idPriority, p.priority,
             t.idCategory, c.name AS category,
             (SELECT GROUP_CONCAT(g.name ORDER BY g.name SEPARATOR \',\')
@@ -28,6 +40,7 @@ final class Task
     public ?string $description = null;
     public ?string $dueDate = null;
     public int $progress = 0;
+    public ?string $color = null;
     public int $priorityId = 2;
     public int $statusId = Status::PENDING;
     public ?int $categoryId = null;
@@ -51,6 +64,7 @@ final class Task
         $task->description = $row['description'];
         $task->dueDate = $row['dueDate'];
         $task->progress = (int)$row['progress'];
+        $task->color = $row['color'];
         $task->priorityId = (int)$row['idPriority'];
         $task->statusId = (int)$row['idStatus'];
         $task->categoryId = $row['idCategory'] !== null ? (int)$row['idCategory'] : null;
@@ -82,6 +96,8 @@ final class Task
         $this->categoryId = $category > 0 ? $category : null;
         $progress = input_str($input, 'progress');
         $this->progress = ctype_digit($progress) ? (int)$progress : -1;
+        $color = input_str($input, 'color');
+        $this->color = $color === '' ? null : $color;
         $this->tags = Tag::parse(input_str($input, 'tags'));
     }
 
@@ -105,6 +121,9 @@ final class Task
         }
         if ($this->categoryId !== null && !Category::exists($this->categoryId)) {
             $errors['category'] = 'This category does not exist.';
+        }
+        if ($this->color !== null && !array_key_exists($this->color, self::COLORS)) {
+            $errors['color'] = 'Please choose one of the listed colours.';
         }
         if ($this->progress < 0 || $this->progress > 100) {
             $errors['progress'] = 'Progress must be a whole number between 0 and 100.';
@@ -152,6 +171,7 @@ final class Task
             'description' => $this->description,
             'dueDate' => $this->dueDate,
             'progress' => $this->progress,
+            'color' => $this->color,
             'idPriority' => $this->priorityId,
             'idStatus' => $this->statusId,
             'idCategory' => $this->categoryId,
@@ -162,13 +182,13 @@ final class Task
         try {
             if ($this->id === null) {
                 $db->prepare(
-                    'INSERT INTO tasks (title, description, dueDate, progress, idPriority, idStatus, idCategory, completedAt, archived)
-                     VALUES (:title, :description, :dueDate, :progress, :idPriority, :idStatus, :idCategory, :completedAt, :archived)'
+                    'INSERT INTO tasks (title, description, dueDate, progress, color, idPriority, idStatus, idCategory, completedAt, archived)
+                     VALUES (:title, :description, :dueDate, :progress, :color, :idPriority, :idStatus, :idCategory, :completedAt, :archived)'
                 )->execute($data);
                 $this->id = (int)$db->lastInsertId();
             } else {
                 $db->prepare(
-                    'UPDATE tasks SET title = :title, description = :description, dueDate = :dueDate, progress = :progress,
+                    'UPDATE tasks SET title = :title, description = :description, dueDate = :dueDate, progress = :progress, color = :color,
                          idPriority = :idPriority, idStatus = :idStatus, idCategory = :idCategory,
                          completedAt = :completedAt, archived = :archived, updatedAt = NOW()
                      WHERE idTask = :id'
@@ -202,6 +222,16 @@ final class Task
         );
         $st->execute(['s1' => $statusId, 's2' => $statusId, 's3' => $statusId, 's4' => $statusId, 'id' => $id]);
         return $st->rowCount() > 0;
+    }
+
+    public static function setColor(int $id, ?string $color): bool
+    {
+        if ($color !== null && !array_key_exists($color, self::COLORS)) {
+            return false;
+        }
+        $st = Database::get()->prepare('UPDATE tasks SET color = ?, updatedAt = NOW() WHERE idTask = ?');
+        $st->execute([$color, $id]);
+        return true;
     }
 
     public static function setArchived(int $id, bool $archived): bool

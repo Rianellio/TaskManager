@@ -8,7 +8,8 @@ A single-user PHP and MySQL web application for managing personal tasks: create,
 
 ## Features
 
-- Task form with title, description, priority, status, category, due date, progress and tags
+- Task form with title, description, priority, status, category, due date, progress, colour and tags
+- Task list sortable by any column, by colour, or by creation and update date
 - Dashboard with counts per status, overdue and upcoming tasks, completion rate and due-date notifications
 - Status change directly from the task table
 - Search, filters (status, priority, category, tag, due date, archive) and sorting, all done in SQL
@@ -50,6 +51,7 @@ erDiagram
         date dueDate "optional"
         datetime completedAt "optional"
         tinyint progress "0 to 100"
+        varchar color "nullable, one of 8 colours"
         tinyint archived "0 or 1"
         int idPriority FK
         int idStatus FK

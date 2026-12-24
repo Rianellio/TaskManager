@@ -23,6 +23,14 @@ switch ($action) {
             flash('error', 'Invalid status.');
         }
         break;
+    case 'color':
+        $color = input_str($_POST, 'color');
+        if (Task::setColor($id, $color === '' ? null : $color)) {
+            flash('success', $color === '' ? 'Colour removed.' : 'Colour set to ' . strtolower(Task::COLORS[$color]) . '.');
+        } else {
+            flash('error', 'Invalid colour.');
+        }
+        break;
     case 'archive':
         if (Task::setArchived($id, true)) {
             flash('success', 'Task archived. You can find it with "Show: Archived".');

@@ -38,44 +38,17 @@ require __DIR__ . '/includes/header.php';
     </div>
 </div>
 
-<form class="panel filters no-print" method="get" action="stats.php" aria-label="Filter statistics">
-    <div class="field">
-        <label for="s-from">Created from</label>
-        <input type="date" id="s-from" name="from" value="<?= e($f['from']) ?>">
-    </div>
-    <div class="field">
-        <label for="s-to">Created to</label>
-        <input type="date" id="s-to" name="to" value="<?= e($f['to']) ?>">
-    </div>
-    <div class="field">
-        <label for="s-category">Category</label>
-        <select id="s-category" name="category"><?= options($categories, $f['category'], 'All') ?></select>
-    </div>
-    <div class="field">
-        <label for="s-status">Status</label>
-        <select id="s-status" name="status"><?= options($statuses, $f['status'], 'All') ?></select>
-    </div>
-    <div class="field">
-        <label for="s-priority">Priority</label>
-        <select id="s-priority" name="priority"><?= options($priorities, $f['priority'], 'All') ?></select>
-    </div>
-    <div class="field field-buttons">
-        <button type="submit" class="btn btn-primary">Apply</button>
-        <?php if ($hasFilters): ?><a class="btn" href="stats.php">Reset</a><?php endif; ?>
-    </div>
-</form>
-
-<section class="panel summary" aria-label="Summary">
-    <div class="figures">
-        <p class="figure"><span class="figure-value"><?= $summary['total'] ?></span> <span class="figure-label">tasks</span></p>
-        <p class="figure"><span class="figure-value"><?= $summary['completed'] ?></span> <span class="figure-label">completed</span></p>
-        <p class="figure"><span class="figure-value"><?= $summary['open'] ?></span> <span class="figure-label">open</span></p>
-        <p class="figure<?= $summary['overdue'] ? ' figure-danger' : '' ?>"><span class="figure-value"><?= $summary['overdue'] ?></span> <span class="figure-label">overdue</span></p>
-        <p class="figure"><span class="figure-value"><?= $summary['avgProgress'] ?>%</span> <span class="figure-label">average progress</span></p>
-        <p class="figure"><span class="figure-value"><?= $summary['rate'] ?>%</span> <span class="figure-label">completion rate</span></p>
-    </div>
+<section class="kpis" aria-label="Summary">
+    <p class="kpi"><span class="kpi-label">Tasks</span><span class="kpi-value"><?= $summary['total'] ?></span></p>
+    <p class="kpi"><span class="kpi-label">Completed</span><span class="kpi-value"><?= $summary['completed'] ?></span></p>
+    <p class="kpi"><span class="kpi-label">Open</span><span class="kpi-value"><?= $summary['open'] ?></span></p>
+    <p class="kpi<?= $summary['overdue'] ? ' kpi-negative' : '' ?>"><span class="kpi-label">Overdue</span><span class="kpi-value"><?= $summary['overdue'] ?></span></p>
+    <p class="kpi"><span class="kpi-label">Average progress</span><span class="kpi-value"><?= $summary['avgProgress'] ?><small>%</small></span></p>
+    <p class="kpi"><span class="kpi-label">Completion rate</span><span class="kpi-value"><?= $summary['rate'] ?><small>%</small></span></p>
 </section>
 
+<div class="layout">
+<div class="main-col">
 <?php if ($summary['total'] === 0): ?>
     <p class="empty panel">No task matches these filters.</p>
 <?php else: ?>
@@ -155,6 +128,40 @@ require __DIR__ . '/includes/header.php';
     </div>
 </section>
 
+
 <script type="application/json" id="stats-data"><?= json_encode($charts, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
 <?php endif; ?>
+</div>
+<aside class="sidebar" aria-label="Report filters">
+<section class="panel" aria-labelledby="sf-title">
+    <h2 id="sf-title">Filter</h2>
+<form class="side-form no-print" method="get" action="stats.php" aria-label="Filter statistics">
+    <div class="field">
+        <label for="s-from">Created from</label>
+        <input type="date" id="s-from" name="from" value="<?= e($f['from']) ?>">
+    </div>
+    <div class="field">
+        <label for="s-to">Created to</label>
+        <input type="date" id="s-to" name="to" value="<?= e($f['to']) ?>">
+    </div>
+    <div class="field">
+        <label for="s-category">Category</label>
+        <select id="s-category" name="category"><?= options($categories, $f['category'], 'All') ?></select>
+    </div>
+    <div class="field">
+        <label for="s-status">Status</label>
+        <select id="s-status" name="status"><?= options($statuses, $f['status'], 'All') ?></select>
+    </div>
+    <div class="field">
+        <label for="s-priority">Priority</label>
+        <select id="s-priority" name="priority"><?= options($priorities, $f['priority'], 'All') ?></select>
+    </div>
+    <div class="field-buttons">
+        <button type="submit" class="btn btn-primary btn-block">Apply</button>
+        <?php if ($hasFilters): ?><a class="btn" href="stats.php">Reset</a><?php endif; ?>
+    </div>
+</form>
+</section>
+</aside>
+</div>
 <?php require __DIR__ . '/includes/footer.php'; ?>

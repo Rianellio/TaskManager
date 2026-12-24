@@ -9,7 +9,7 @@ header('Content-Disposition: attachment; filename="tasks-' . date('Y-m-d') . '.c
 
 $out = fopen('php://output', 'w');
 fwrite($out, "\xEF\xBB\xBF");
-fputcsv($out, ['ID', 'Title', 'Description', 'Category', 'Priority', 'Status', 'Progress (%)', 'Due date', 'Created', 'Last modified', 'Completed', 'Tags', 'Archived'], ',', '"', '');
+fputcsv($out, ['ID', 'Title', 'Description', 'Category', 'Priority', 'Status', 'Progress (%)', 'Colour', 'Due date', 'Created', 'Last modified', 'Completed', 'Tags', 'Archived'], ',', '"', '');
 foreach ($rows as $r) {
     fputcsv($out, array_map('csv_safe', [
         $r['idTask'],
@@ -19,6 +19,7 @@ foreach ($rows as $r) {
         $r['priority'],
         $r['status'],
         $r['progress'],
+        $r['color'] ?? '',
         $r['dueDate'] ?? '',
         $r['creationDate'],
         $r['updatedAt'],
