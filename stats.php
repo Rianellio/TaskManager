@@ -133,9 +133,9 @@ require __DIR__ . '/includes/header.php';
 <?php endif; ?>
 </div>
 <aside class="sidebar" aria-label="Report filters">
-<section class="panel" aria-labelledby="sf-title">
-    <h2 id="sf-title">Filter</h2>
-<form class="side-form no-print" method="get" action="stats.php" aria-label="Filter statistics">
+<details class="panel filter-panel no-print" open data-collapse-mobile>
+    <summary class="filter-summary"><h2 id="sf-title">Filter</h2><?php if ($hasFilters): ?><span class="filter-on">Filters on</span><?php endif; ?><svg class="nav-icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+<form class="side-form" method="get" action="stats.php" aria-label="Filter statistics">
     <div class="field">
         <label for="s-from">Created from</label>
         <input type="date" id="s-from" name="from" value="<?= e($f['from']) ?>">
@@ -161,7 +161,7 @@ require __DIR__ . '/includes/header.php';
         <?php if ($hasFilters): ?><a class="btn" href="stats.php">Reset</a><?php endif; ?>
     </div>
 </form>
-</section>
+</details>
 </aside>
 </div>
 <?php require __DIR__ . '/includes/footer.php'; ?>

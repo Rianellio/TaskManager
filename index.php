@@ -57,6 +57,7 @@ require __DIR__ . '/includes/header.php';
     <div class="page-actions no-print">
         <a class="btn" href="export.php">Export CSV</a>
         <button type="button" class="btn" data-print>Print</button>
+        <button type="button" class="btn mobile-only js-only" data-drawer-open="overview" aria-controls="overview" aria-expanded="false"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19v-6M12 19V6M18 19v-9"/></svg>Overview</button>
     </div>
 </div>
 
@@ -197,12 +198,10 @@ require __DIR__ . '/includes/header.php';
     </section>
 
     <aside class="sidebar" aria-label="Filters and summaries">
-        <section class="panel" aria-labelledby="filter-title">
-            <div class="panel-head">
-                <h2 id="filter-title">Filter and sort</h2>
-                <?php if ($hasFilters): ?><a class="link-small no-print" href="index.php?reset=1">Clear filters</a><?php endif; ?>
-            </div>
-            <form class="side-form no-print" method="get" action="index.php" role="search" aria-label="Filter and sort tasks">
+        <details class="panel filter-panel no-print" open data-collapse-mobile>
+            <summary class="filter-summary"><h2 id="filter-title">Filter and sort</h2><?php if ($hasFilters): ?><span class="filter-on">Filters on</span><?php endif; ?><svg class="nav-icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <?php if ($hasFilters): ?><p class="filter-clear"><a class="link-small" href="index.php?reset=1">Clear filters</a></p><?php endif; ?>
+            <form class="side-form" method="get" action="index.php" role="search" aria-label="Filter and sort tasks">
                 <div class="field">
                     <label for="f-q">Search</label>
                     <input type="search" id="f-q" name="q" value="<?= e($filters['q']) ?>" placeholder="Title or description">
@@ -265,7 +264,13 @@ require __DIR__ . '/includes/header.php';
                 </div>
                 <button type="submit" class="btn btn-primary btn-block">Apply</button>
             </form>
-        </section>
+        </details>
+
+        <div class="overview" id="overview" role="region" aria-label="Overview">
+        <div class="drawer-head">
+            <span>Overview</span>
+            <button type="button" class="top-btn" data-drawer-close title="Close"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="sr-only">Close overview</span></button>
+        </div>
 
         <section class="panel" aria-labelledby="status-title">
             <h2 id="status-title">By status</h2>
@@ -335,6 +340,7 @@ require __DIR__ . '/includes/header.php';
             </ul>
         </section>
         <?php endif; ?>
+        </div>
     </aside>
 </div>
 <?php require __DIR__ . '/includes/footer.php'; ?>

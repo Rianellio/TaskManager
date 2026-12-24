@@ -37,7 +37,121 @@
         });
     });
 
+    // Drawers on phones: the navigation rail and the dashboard overview slide in from the right.
+    var scrim = document.querySelector('[data-scrim]');
+    var openDrawer = null;
+    var drawerOpener = null;
+    function closeDrawer() {
+        if (!openDrawer) {
+            return;
+        }
+        root.classList.remove('drawer-' + openDrawer, 'drawer-lock');
+        document.querySelectorAll('[data-drawer-open="' + openDrawer + '"]').forEach(function (b) {
+            b.setAttribute('aria-expanded', 'false');
+        });
+        if (scrim) {
+            scrim.hidden = true;
+        }
+        openDrawer = null;
+        if (drawerOpener) {
+            drawerOpener.focus();
+            drawerOpener = null;
+        }
+    }
+    document.querySelectorAll('[data-drawer-open]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var id = button.getAttribute('data-drawer-open');
+            var panel = document.getElementById(id);
+            if (!panel) {
+                return;
+            }
+            closeDrawer();
+            openDrawer = id;
+            drawerOpener = button;
+            root.classList.add('drawer-' + id, 'drawer-lock');
+            button.setAttribute('aria-expanded', 'true');
+            if (scrim) {
+                scrim.hidden = false;
+            }
+            var first = panel.querySelector('[data-drawer-close]');
+            if (first) {
+                setTimeout(function () { first.focus(); }, 50);
+            }
+        });
+    });
+    document.querySelectorAll('[data-drawer-close]').forEach(function (button) {
+        button.addEventListener('click', closeDrawer);
+    });
+    if (scrim) {
+        scrim.addEventListener('click', closeDrawer);
+    }
+    window.matchMedia('(min-width: 761px)').addEventListener('change', function (mq) {
+        if (mq.matches) {
+            closeDrawer();
+        }
+    });
+
+    // On phones the filter starts folded, so the task list is visible first.
+    if (window.matchMedia('(max-width: 760px)').matches) {
+        document.querySelectorAll('details[data-collapse-mobile]').forEach(function (d) {
+            d.removeAttribute('open');
+        });
+    }
+
+    // Notifications: remember in the browser which ones were already seen.
+    var notify = document.querySelector('[data-notify]');
+    if (notify) {
+        var items = Array.prototype.slice.call(notify.querySelectorAll('li[data-key]'));
+        var badge = notify.querySelector('[data-notify-badge]');
+        var keys = items.map(function (li) { return li.getAttribute('data-key'); });
+        var read = [];
+        try {
+            read = JSON.parse(localStorage.getItem('readNotices') || '[]');
+        } catch (e) {}
+        read = read.filter(function (k) { return keys.indexOf(k) !== -1; });
+        var showUnread = function (restyle) {
+            var unread = 0;
+            items.forEach(function (li) {
+                var isRead = read.indexOf(li.getAttribute('data-key')) !== -1;
+                if (restyle) {
+                    li.classList.toggle('is-read', isRead);
+                }
+                if (!isRead) {
+                    unread++;
+                }
+            });
+            if (badge) {
+                badge.textContent = unread;
+                badge.hidden = unread === 0;
+            }
+        };
+        var markAll = function (restyle) {
+            read = keys.slice();
+            try {
+                localStorage.setItem('readNotices', JSON.stringify(read));
+            } catch (e) {}
+            showUnread(restyle);
+        };
+        showUnread(true);
+        notify.addEventListener('toggle', function () {
+            if (notify.open) {
+                markAll(false);
+            } else {
+                showUnread(true);
+            }
+        });
+        var readBtn = notify.querySelector('[data-notify-read]');
+        if (readBtn) {
+            readBtn.addEventListener('click', function () {
+                markAll(true);
+            });
+        }
+    }
+
     document.addEventListener('click', function (event) {
+        if (notify && notify.open && !notify.contains(event.target)) {
+            notify.removeAttribute('open');
+        }
         document.querySelectorAll('details.color-menu[open]').forEach(function (menu) {
             if (!menu.contains(event.target)) {
                 menu.removeAttribute('open');
@@ -47,6 +161,11 @@
 
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {
+            closeDrawer();
+            if (notify && notify.open) {
+                notify.removeAttribute('open');
+                notify.querySelector('summary').focus();
+            }
             document.querySelectorAll('details.color-menu[open]').forEach(function (menu) {
                 menu.removeAttribute('open');
                 menu.querySelector('summary').focus();
