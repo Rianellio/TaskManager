@@ -71,22 +71,24 @@
     }
 
     var data = JSON.parse(dataElement.textContent);
-    var ink = '#1f2a44';
-    var inkSoft = '#3b5a99';
-    var green = '#2f7d4f';
-    var palette = [ink, inkSoft, '#7f97c2', green, '#9a7b3f', '#8a8f99', '#b9c6dc', '#5b7f6a'];
-    var statusColors = { 1: '#9db1d3', 2: inkSoft, 3: green, 4: '#a3a9b4' };
-    var priorityColors = { 1: ink, 2: inkSoft, 3: '#7f97c2', 4: '#b9c6dc', 5: '#d5dce7' };
+    var ink = '#1d1b3f';
+    var indigo = '#3d35a8';
+    var green = '#1f9d6a';
+    var palette = [indigo, '#7c75e6', '#b7b3f2', green, '#e0a030', '#d93a4a', '#2a2480', '#c2c1d3'];
+    var statusColors = { 1: '#b7b3f2', 2: indigo, 3: green, 4: '#c2c1d3' };
+    var priorityColors = { 1: '#d93a4a', 2: '#e0a030', 3: indigo, 4: '#b7b3f2', 5: '#c2c1d3' };
 
     Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-    Chart.defaults.font.size = 13;
-    Chart.defaults.color = '#5e6470';
-    Chart.defaults.borderColor = '#e4e8ee';
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = '#666585';
+    Chart.defaults.borderColor = '#eeedf7';
     Chart.defaults.maintainAspectRatio = false;
-    Chart.defaults.plugins.legend.labels.boxWidth = 12;
-    Chart.defaults.plugins.legend.labels.boxHeight = 12;
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    Chart.defaults.plugins.legend.labels.boxWidth = 8;
+    Chart.defaults.plugins.legend.labels.boxHeight = 8;
     Chart.defaults.plugins.tooltip.backgroundColor = ink;
-    Chart.defaults.plugins.tooltip.cornerRadius = 3;
+    Chart.defaults.plugins.tooltip.cornerRadius = 10;
+    Chart.defaults.plugins.tooltip.padding = 10;
 
     function goTo(param, rows) {
         return function (event, elements) {
@@ -129,16 +131,16 @@
         type: 'doughnut',
         data: {
             labels: labels(data.status),
-            datasets: [{ data: totals(data.status), backgroundColor: colorsFor(data.status, statusColors), borderWidth: 2, borderColor: '#fff' }]
+            datasets: [{ data: totals(data.status), backgroundColor: colorsFor(data.status, statusColors), borderWidth: 3, borderColor: '#fff', borderRadius: 6 }]
         },
-        options: { onClick: goTo('status', data.status), onHover: pointer, plugins: { legend: { position: 'bottom' } } }
+        options: { cutout: '68%', onClick: goTo('status', data.status), onHover: pointer, plugins: { legend: { position: 'bottom' } } }
     });
 
     create('chart-priority', {
         type: 'bar',
         data: {
             labels: labels(data.priority),
-            datasets: [{ label: 'Tasks', data: totals(data.priority), backgroundColor: colorsFor(data.priority, priorityColors), borderRadius: 2, maxBarThickness: 48 }]
+            datasets: [{ label: 'Tasks', data: totals(data.priority), backgroundColor: colorsFor(data.priority, priorityColors), borderRadius: 10, borderSkipped: false, maxBarThickness: 44 }]
         },
         options: { onClick: goTo('priority', data.priority), onHover: pointer, plugins: { legend: { display: false } }, scales: { y: integerAxis } }
     });
@@ -147,16 +149,16 @@
         type: 'doughnut',
         data: {
             labels: labels(data.category),
-            datasets: [{ data: totals(data.category), backgroundColor: colorsFor(data.category), borderWidth: 2, borderColor: '#fff' }]
+            datasets: [{ data: totals(data.category), backgroundColor: colorsFor(data.category), borderWidth: 3, borderColor: '#fff', borderRadius: 6 }]
         },
-        options: { onClick: goTo('category', data.category), onHover: pointer, plugins: { legend: { position: 'bottom' } } }
+        options: { cutout: '68%', onClick: goTo('category', data.category), onHover: pointer, plugins: { legend: { position: 'bottom' } } }
     });
 
     create('chart-tag', {
         type: 'bar',
         data: {
             labels: labels(data.tag).map(function (l) { return '#' + l; }),
-            datasets: [{ label: 'Tasks', data: totals(data.tag), backgroundColor: inkSoft, borderRadius: 2, maxBarThickness: 22 }]
+            datasets: [{ label: 'Tasks', data: totals(data.tag), backgroundColor: indigo, borderRadius: 8, borderSkipped: false, maxBarThickness: 18 }]
         },
         options: { indexAxis: 'y', onClick: goTo('tag', data.tag), onHover: pointer, plugins: { legend: { display: false } }, scales: { x: integerAxis } }
     });
@@ -166,8 +168,8 @@
         data: {
             labels: data.monthly.map(function (m) { return m.label; }),
             datasets: [
-                { label: 'Created', data: data.monthly.map(function (m) { return m.created; }), borderColor: inkSoft, backgroundColor: inkSoft, borderWidth: 2, pointRadius: 3, tension: 0 },
-                { label: 'Completed', data: data.monthly.map(function (m) { return m.completed; }), borderColor: green, backgroundColor: green, borderWidth: 2, pointRadius: 3, tension: 0 }
+                { label: 'Created', data: data.monthly.map(function (m) { return m.created; }), borderColor: indigo, backgroundColor: 'rgba(61, 53, 168, .08)', fill: true, borderWidth: 3, pointRadius: 3, pointBackgroundColor: '#fff', cubicInterpolationMode: 'monotone' },
+                { label: 'Completed', data: data.monthly.map(function (m) { return m.completed; }), borderColor: green, backgroundColor: green, borderWidth: 3, pointRadius: 3, pointBackgroundColor: '#fff', cubicInterpolationMode: 'monotone' }
             ]
         },
         options: { interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom' } }, scales: { y: integerAxis } }

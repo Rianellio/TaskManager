@@ -27,13 +27,27 @@ foreach ($tags as $tag) {
 $hasFilters = $filters['q'] !== '' || $filters['status'] || $filters['priority'] || $filters['category']
     || $filters['tag'] || $filters['due'] !== '' || $filters['view'] !== 'active';
 
+$hour = (int)date('G');
+$greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
+$categoryProgress = array_slice($report->categoryStatusMatrix(), 0, 4);
+$dueByDate = [];
+foreach ($upcoming as $t) {
+    $dueByDate[$t['dueDate']] = ($dueByDate[$t['dueDate']] ?? 0) + 1;
+}
+$week = [];
+$day = new DateTimeImmutable('today');
+for ($i = 0; $i < 7; $i++) {
+    $week[] = $day;
+    $day = $day->modify('+1 day');
+}
+
 $pageTitle = 'Dashboard';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="page-head">
     <div>
-        <h1>Dashboard</h1>
-        <p class="muted"><?= e(date('l, j F Y')) ?></p>
+        <h1><?= $greeting ?></h1>
+        <p class="muted">Today is <?= e(date('l, j F')) ?>.</p>
     </div>
     <div class="page-actions no-print">
         <a class="btn btn-primary" href="task.php">New task</a>
@@ -50,6 +64,27 @@ require __DIR__ . '/includes/header.php';
     <?php if ($upcoming): ?>
         <p><strong><?= count($upcoming) ?> <?= count($upcoming) === 1 ? 'task is' : 'tasks are' ?> due in the next 7 days.</strong> <a href="index.php?due=week">Show these tasks</a></p>
     <?php endif; ?>
+</section>
+<?php endif; ?>
+
+<?php if ($categoryProgress): ?>
+<section class="projects" aria-labelledby="projects-title">
+    <div class="section-head">
+        <h2 id="projects-title">Categories</h2>
+        <a href="manage.php">Manage</a>
+    </div>
+    <div class="project-row">
+        <?php foreach ($categoryProgress as $row): ?>
+            <a class="project-card" href="index.php<?= $row['id'] !== null ? '?category=' . (int)$row['id'] : '' ?>">
+                <span class="project-name"><?= e($row['label']) ?></span>
+                <span class="project-meta"><?= $row['completed'] ?> of <?= $row['total'] ?> done</span>
+                <span class="project-progress">
+                    <span class="project-progress-label">Progress <strong><?= (int)$row['avgProgress'] ?>%</strong></span>
+                    <progress max="100" value="<?= (int)$row['avgProgress'] ?>"><?= (int)$row['avgProgress'] ?>%</progress>
+                </span>
+            </a>
+        <?php endforeach; ?>
+    </div>
 </section>
 <?php endif; ?>
 
@@ -81,15 +116,34 @@ foreach ($statuses as $st) {
     </ul>
 </section>
 
+
+<section class="panel week" aria-labelledby="week-title">
+    <div class="section-head">
+        <h2 id="week-title"><?= e(date('F Y')) ?></h2>
+        <a href="index.php?due=week">Tasks due this week</a>
+    </div>
+    <ol class="week-days">
+        <?php foreach ($week as $i => $d): $n = $dueByDate[$d->format('Y-m-d')] ?? 0; ?>
+            <li class="day<?= $i === 0 ? ' is-today' : '' ?><?= $n ? ' has-tasks' : '' ?>">
+                <span class="day-num"><?= $d->format('j') ?></span>
+                <span class="day-name"><?= $i === 0 ? 'Today' : $d->format('D') ?></span>
+                <span class="day-count"><?= $n ? $n . ' due' : 'free' ?></span>
+            </li>
+        <?php endforeach; ?>
+    </ol>
+</section>
+
 <div class="grid-2">
     <section class="panel" aria-labelledby="overdue-title">
         <h2 id="overdue-title">Overdue</h2>
         <?php if ($overdue): ?>
-            <ul class="mini-list">
+            <ul class="mini-list mini-list-overdue">
                 <?php foreach (array_slice($overdue, 0, 5) as $t): ?>
                     <li>
-                        <time datetime="<?= e($t['dueDate']) ?>"><?= e(date('j M', strtotime($t['dueDate']))) ?></time>
-                        <a href="task.php?id=<?= (int)$t['idTask'] ?>"><?= e($t['title']) ?></a>
+                        <a class="mini-card" href="task.php?id=<?= (int)$t['idTask'] ?>">
+                            <span class="mini-title"><?= e($t['title']) ?></span>
+                            <span class="mini-date">Was due <time datetime="<?= e($t['dueDate']) ?>"><?= e(date('j M', strtotime($t['dueDate']))) ?></time></span>
+                        </a>
                     </li>
                 <?php endforeach; ?>
             </ul>
@@ -103,8 +157,10 @@ foreach ($statuses as $st) {
             <ul class="mini-list">
                 <?php foreach (array_slice($upcoming, 0, 5) as $t): ?>
                     <li>
-                        <time datetime="<?= e($t['dueDate']) ?>"><?= e(date('j M', strtotime($t['dueDate']))) ?></time>
-                        <a href="task.php?id=<?= (int)$t['idTask'] ?>"><?= e($t['title']) ?></a>
+                        <a class="mini-card" href="task.php?id=<?= (int)$t['idTask'] ?>">
+                            <span class="mini-title"><?= e($t['title']) ?></span>
+                            <span class="mini-date">Due <time datetime="<?= e($t['dueDate']) ?>"><?= e(date('j M', strtotime($t['dueDate']))) ?></time></span>
+                        </a>
                     </li>
                 <?php endforeach; ?>
             </ul>
@@ -114,7 +170,7 @@ foreach ($statuses as $st) {
     </section>
 </div>
 
-<section class="panel" aria-labelledby="tasks-title">
+<section class="tasks-section" aria-labelledby="tasks-title">
     <div class="panel-head">
         <h2 id="tasks-title">Tasks <span class="count"><?= count($tasks) ?></span></h2>
         <?php if ($hasFilters): ?><a class="btn btn-small no-print" href="index.php?reset=1">Clear filters</a><?php endif; ?>
@@ -169,7 +225,7 @@ foreach ($statuses as $st) {
         <p class="empty">No task matches these filters. <a href="task.php">Create a task</a> or <a href="index.php?reset=1">clear the filters</a>.</p>
     <?php else: ?>
     <div class="table-wrap">
-        <table class="task-table ledger">
+        <table class="task-table">
             <caption class="sr-only">Task list, sorted by <?= e($filters['sort']) ?> (<?= e($filters['dir']) ?>ending)</caption>
             <thead>
                 <tr>

@@ -61,8 +61,8 @@ require __DIR__ . '/includes/header.php';
 
 <form class="panel task-form" method="post" action="task.php<?= $isEdit ? '?id=' . $task->id : '' ?>" novalidate>
     <?= csrf_field() ?>
-    <div class="form-grid">
-        <div class="field span-2">
+    <div class="form-hero">
+        <div class="field">
             <label for="title">Title <span class="req" aria-hidden="true">*</span></label>
             <input type="text" id="title" name="title" maxlength="255" required value="<?= e($task->title) ?>"<?= invalid_attr($errors, 'title') ?>>
             <?= field_error($errors, 'title') ?>
@@ -72,11 +72,19 @@ require __DIR__ . '/includes/header.php';
             <textarea id="description" name="description" rows="4" maxlength="2000"<?= invalid_attr($errors, 'description') ?>><?= e($task->description) ?></textarea>
             <?= field_error($errors, 'description') ?>
         </div>
-        <div class="field">
-            <label for="category">Category</label>
-            <select id="category" name="category"<?= invalid_attr($errors, 'category') ?>><?= options($categories, $task->categoryId, 'No category') ?></select>
+    </div>
+    <div class="form-body">
+    <div class="form-grid">
+        <fieldset class="field span-2 chip-field"<?= isset($errors['category']) ? ' aria-describedby="err-category"' : '' ?>>
+            <legend>Category</legend>
+            <div class="chips">
+                <label class="chip"><input type="radio" name="category" value=""<?= $task->categoryId === null ? ' checked' : '' ?>><span>None</span></label>
+                <?php foreach ($categories as $c): ?>
+                    <label class="chip"><input type="radio" name="category" value="<?= (int)$c->id ?>"<?= $c->id === $task->categoryId ? ' checked' : '' ?>><span><?= e($c->name) ?></span></label>
+                <?php endforeach; ?>
+            </div>
             <?= field_error($errors, 'category') ?>
-        </div>
+        </fieldset>
         <div class="field">
             <label for="priority">Priority <span class="req" aria-hidden="true">*</span></label>
             <select id="priority" name="priority" required<?= invalid_attr($errors, 'priority') ?>><?= options($priorities, $task->priorityId) ?></select>
@@ -111,8 +119,9 @@ require __DIR__ . '/includes/header.php';
         </div>
     </div>
     <div class="form-actions">
-        <button type="submit" class="btn btn-primary"><?= $isEdit ? 'Save changes' : 'Create task' ?></button>
+        <button type="submit" class="btn btn-primary btn-wide"><?= $isEdit ? 'Save changes' : 'Create task' ?></button>
         <a class="btn" href="index.php">Cancel</a>
+    </div>
     </div>
 </form>
 <?php require __DIR__ . '/includes/footer.php'; ?>
