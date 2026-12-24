@@ -20,7 +20,7 @@ if ($current === 'index.php') {
 <meta name="color-scheme" content="light dark">
 <title><?= e($pageTitle ?? 'Task Manager') ?> – Task Manager</title>
 <link rel="icon" href="assets/img/favicon.svg?v=6" type="image/svg+xml">
-<script src="assets/js/theme.js?v=6"></script>
+<script src="assets/js/theme.js?v=7"></script>
 <link rel="preload" href="assets/fonts/franklin-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css?v=6">
 </head>

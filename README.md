@@ -18,52 +18,15 @@ A single-user PHP and MySQL web application for managing personal tasks: create,
 
 ## Database model
 
-```mermaid
-erDiagram
-    PRIORITIES ||--o{ TASKS : "ranks"
-    STATUSES ||--o{ TASKS : "describes"
-    CATEGORIES |o--o{ TASKS : "groups"
-    TASKS ||--o{ TASK_TAGS : "has"
-    TAGS ||--o{ TASK_TAGS : "labels"
+### Conceptual model
 
-    PRIORITIES {
-        int idPriority PK
-        varchar priority UK
-    }
-    STATUSES {
-        int idStatus PK
-        varchar status UK
-    }
-    CATEGORIES {
-        int idCategory PK
-        varchar name UK
-    }
-    TAGS {
-        int idTag PK
-        varchar name UK
-    }
-    TASKS {
-        int idTask PK
-        varchar title
-        text description "optional"
-        datetime creationDate
-        datetime updatedAt
-        date dueDate "optional"
-        datetime completedAt "optional"
-        tinyint progress "0 to 100"
-        varchar color "nullable, one of 8 colours"
-        tinyint archived "0 or 1"
-        int idPriority FK
-        int idStatus FK
-        int idCategory FK "optional"
-    }
-    TASK_TAGS {
-        int idTask PK, FK
-        int idTag PK, FK
-    }
-```
+![Conceptual data model: entities TASK, PRIORITY, STATUS, CATEGORY and TAG with associations RANKED_BY, IN_STATE, FILED_UNDER and LABELLED](docs/conceptual-model.svg)
 
-**PK** is a primary key, **FK** a foreign key, **UK** a unique column.
+### Relational schema
+
+![Relational schema: tables tasks, priorities, statuses, categories, tags and task_tags with their keys](docs/relational-schema.svg)
+
+**PK** is a primary key, **FK** a foreign key, **UK** a unique column. Cardinalities use the (min,max) notation: a task has exactly one priority and one status (1,1), at most one category (0,1) and any number of tags (0,n).
 
 - Every task has one priority (High, Medium, Low, Optional, Later) and one status (Pending, In Progress, Completed, Cancelled).
 - A category is optional. Deleting a category keeps its tasks and sets their category to empty (`ON DELETE SET NULL`).
@@ -89,7 +52,8 @@ TaskManager/
 ├── export.php           CSV export
 ├── classes/             Task, Category, Priority, Status, Tag, Report
 ├── includes/            bootstrap, database connection, helpers, header, footer, config
-├── assets/              CSS, JavaScript, favicon
+├── assets/              CSS, JavaScript, fonts, logo
+├── docs/                Conceptual model and relational schema (SVG)
 └── sql/
     ├── schema.sql       tables, keys and sample data
     └── queries.sql      example queries
