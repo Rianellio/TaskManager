@@ -26,7 +26,7 @@ function valid_date(string $value): ?string
 
 function fmt_date(?string $value): string
 {
-    return $value ? date('d/m/Y', strtotime($value)) : '—';
+    return $value ? date('j M Y', strtotime($value)) : '—';
 }
 
 function csrf_token(): string

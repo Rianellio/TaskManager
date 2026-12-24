@@ -45,7 +45,7 @@ require __DIR__ . '/includes/header.php';
 <div class="page-head">
     <div>
         <h1>Categories &amp; tags</h1>
-        <p class="muted">A task belongs to one category (one-to-many) and can have many tags, while a tag can label many tasks (many-to-many).</p>
+        <p class="muted">Each task has one category and any number of tags. Deleting a category keeps its tasks.</p>
     </div>
 </div>
 

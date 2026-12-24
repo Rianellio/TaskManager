@@ -44,15 +44,15 @@ require __DIR__ . '/includes/header.php';
     <div>
         <h1><?= $isEdit ? 'Edit task' : 'New task' ?></h1>
         <?php if ($isEdit): ?>
-            <p class="muted">Created <?= e(date('d/m/Y H:i', strtotime($task->creationDate))) ?> · Last modified <?= e(date('d/m/Y H:i', strtotime($task->updatedAt))) ?><?= $task->completedAt ? ' · Completed ' . e(date('d/m/Y H:i', strtotime($task->completedAt))) : '' ?></p>
+            <p class="muted">Created <?= e(date('j M Y, H:i', strtotime($task->creationDate))) ?>. Last changed <?= e(date('j M Y, H:i', strtotime($task->updatedAt))) ?>.<?= $task->completedAt ? ' Completed ' . e(date('j M Y, H:i', strtotime($task->completedAt))) . '.' : '' ?></p>
         <?php endif; ?>
     </div>
-    <a class="btn" href="index.php">← Back to dashboard</a>
+    <a class="btn" href="index.php">Back to dashboard</a>
 </div>
 
 <?php if ($errors): ?>
     <div class="alert alert-error" role="alert">
-        <p><strong>Please correct the following:</strong></p>
+        <p><strong>The task was not saved. Fix these fields:</strong></p>
         <ul>
             <?php foreach ($errors as $message): ?><li><?= e($message) ?></li><?php endforeach; ?>
         </ul>

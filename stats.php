@@ -21,7 +21,7 @@ $chartTables = [
     'status' => ['Tasks by status', 'status'],
     'priority' => ['Tasks by priority', 'priority'],
     'category' => ['Tasks by category', 'category'],
-    'tag' => ['Top tags (many-to-many)', 'tag'],
+    'tag' => ['Most used tags', 'tag'],
 ];
 
 $scripts = ['https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js'];
@@ -31,7 +31,7 @@ require __DIR__ . '/includes/header.php';
 <div class="page-head">
     <div>
         <h1>Statistics</h1>
-        <p class="muted">All figures are computed by SQL aggregate queries, including archived tasks.</p>
+        <p class="muted">Figures include archived tasks. Filter by creation date, category, status or priority.</p>
     </div>
     <div class="page-actions no-print">
         <button type="button" class="btn" data-print>Print report</button>
@@ -65,16 +65,14 @@ require __DIR__ . '/includes/header.php';
     </div>
 </form>
 
-<section class="kpis" aria-label="Summary">
-    <div class="kpi"><span class="kpi-value"><?= $summary['total'] ?></span><span class="kpi-label">Tasks</span></div>
-    <div class="kpi kpi-status-3"><span class="kpi-value"><?= $summary['completed'] ?></span><span class="kpi-label">Completed</span></div>
-    <div class="kpi kpi-status-2"><span class="kpi-value"><?= $summary['open'] ?></span><span class="kpi-label">Open</span></div>
-    <div class="kpi kpi-danger"><span class="kpi-value"><?= $summary['overdue'] ?></span><span class="kpi-label">Overdue</span></div>
-    <div class="kpi"><span class="kpi-value"><?= $summary['avgProgress'] ?>%</span><span class="kpi-label">Average progress</span></div>
-    <div class="kpi">
-        <span class="kpi-value"><?= $summary['rate'] ?>%</span>
-        <span class="kpi-label">Completion rate</span>
-        <progress max="100" value="<?= $summary['rate'] ?>" aria-label="Completion rate"><?= $summary['rate'] ?>%</progress>
+<section class="panel summary" aria-label="Summary">
+    <div class="figures">
+        <p class="figure"><span class="figure-value"><?= $summary['total'] ?></span> <span class="figure-label">tasks</span></p>
+        <p class="figure"><span class="figure-value"><?= $summary['completed'] ?></span> <span class="figure-label">completed</span></p>
+        <p class="figure"><span class="figure-value"><?= $summary['open'] ?></span> <span class="figure-label">open</span></p>
+        <p class="figure<?= $summary['overdue'] ? ' figure-danger' : '' ?>"><span class="figure-value"><?= $summary['overdue'] ?></span> <span class="figure-label">overdue</span></p>
+        <p class="figure"><span class="figure-value"><?= $summary['avgProgress'] ?>%</span> <span class="figure-label">average progress</span></p>
+        <p class="figure"><span class="figure-value"><?= $summary['rate'] ?>%</span> <span class="figure-label">completion rate</span></p>
     </div>
 </section>
 
@@ -109,7 +107,7 @@ require __DIR__ . '/includes/header.php';
         </figure>
     <?php endforeach; ?>
     <figure class="panel chart-card chart-wide">
-        <figcaption><h2>Monthly productivity: tasks created vs completed</h2></figcaption>
+        <figcaption><h2>Tasks created and completed per month</h2></figcaption>
         <div class="chart-box"><canvas id="chart-monthly" role="img" aria-label="Line chart of tasks created and completed per month"></canvas></div>
         <details>
             <summary>Show data</summary>

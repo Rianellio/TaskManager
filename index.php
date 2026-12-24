@@ -33,10 +33,10 @@ require __DIR__ . '/includes/header.php';
 <div class="page-head">
     <div>
         <h1>Dashboard</h1>
-        <p class="muted">Overview of your tasks on <?= e(date('l j F Y')) ?></p>
+        <p class="muted"><?= e(date('l, j F Y')) ?></p>
     </div>
     <div class="page-actions no-print">
-        <a class="btn btn-primary" href="task.php">+ New task</a>
+        <a class="btn btn-primary" href="task.php">New task</a>
         <a class="btn" href="export.php">Export CSV</a>
         <button type="button" class="btn" data-print>Print</button>
     </div>
@@ -44,38 +44,41 @@ require __DIR__ . '/includes/header.php';
 
 <?php if ($overdue || $upcoming): ?>
 <section class="notice" aria-label="Due date notifications">
-    <span class="notice-icon" aria-hidden="true">🔔</span>
-    <div>
-        <?php if ($overdue): ?>
-            <p><strong><?= count($overdue) ?> overdue <?= count($overdue) === 1 ? 'task' : 'tasks' ?></strong> still need action. <a href="index.php?due=overdue">Show them</a></p>
-        <?php endif; ?>
-        <?php if ($upcoming): ?>
-            <p><strong><?= count($upcoming) ?> <?= count($upcoming) === 1 ? 'task is' : 'tasks are' ?> due in the next 7 days.</strong> <a href="index.php?due=week">Show them</a></p>
-        <?php endif; ?>
-    </div>
+    <?php if ($overdue): ?>
+        <p><strong><?= count($overdue) ?> overdue <?= count($overdue) === 1 ? 'task needs' : 'tasks need' ?> action.</strong> <a href="index.php?due=overdue">Show overdue tasks</a></p>
+    <?php endif; ?>
+    <?php if ($upcoming): ?>
+        <p><strong><?= count($upcoming) ?> <?= count($upcoming) === 1 ? 'task is' : 'tasks are' ?> due in the next 7 days.</strong> <a href="index.php?due=week">Show these tasks</a></p>
+    <?php endif; ?>
 </section>
 <?php endif; ?>
 
-<section class="kpis" aria-label="Task counts">
-    <a class="kpi" href="index.php?view=active">
-        <span class="kpi-value"><?= $summary['total'] ?></span>
-        <span class="kpi-label">Active tasks</span>
-    </a>
-    <?php foreach ($statuses as $status): ?>
-        <a class="kpi kpi-status-<?= $status->id ?>" href="index.php?status=<?= $status->id ?>">
-            <span class="kpi-value"><?= $status->taskCount ?></span>
-            <span class="kpi-label"><?= e($status->name) ?></span>
-        </a>
-    <?php endforeach; ?>
-    <a class="kpi kpi-danger" href="index.php?due=overdue">
-        <span class="kpi-value"><?= $summary['overdue'] ?></span>
-        <span class="kpi-label">Overdue</span>
-    </a>
-    <div class="kpi">
-        <span class="kpi-value"><?= $summary['rate'] ?>%</span>
-        <span class="kpi-label">Completion rate</span>
-        <progress max="100" value="<?= $summary['rate'] ?>" aria-label="Completion rate"><?= $summary['rate'] ?>%</progress>
+<?php
+$statusTotal = array_sum(array_map(fn($st) => $st->taskCount, $statuses));
+$statusParts = [];
+foreach ($statuses as $st) {
+    $statusParts[] = $st->taskCount . ' ' . $st->name;
+}
+?>
+<section class="panel summary" aria-labelledby="summary-title">
+    <h2 id="summary-title" class="sr-only">Task counts</h2>
+    <div class="figures">
+        <a class="figure" href="index.php?view=active"><span class="figure-value"><?= $summary['total'] ?></span> <span class="figure-label">active tasks</span></a>
+        <a class="figure<?= $summary['overdue'] ? ' figure-danger' : '' ?>" href="index.php?due=overdue"><span class="figure-value"><?= $summary['overdue'] ?></span> <span class="figure-label">overdue</span></a>
+        <p class="figure"><span class="figure-value"><?= $summary['rate'] ?>%</span> <span class="figure-label">completion rate</span></p>
     </div>
+    <?php if ($statusTotal > 0): ?>
+        <svg class="status-bar" viewBox="0 0 1000 12" preserveAspectRatio="none" role="img" aria-label="Tasks by status: <?= e(implode(', ', $statusParts)) ?>">
+            <?php $x = 0; foreach ($statuses as $st): if ($st->taskCount === 0) { continue; } $w = $st->taskCount / $statusTotal * 1000; ?>
+                <rect class="seg seg-<?= $st->id ?>" x="<?= round($x, 2) ?>" y="0" width="<?= round($w, 2) ?>" height="12"/>
+            <?php $x += $w; endforeach; ?>
+        </svg>
+    <?php endif; ?>
+    <ul class="status-legend">
+        <?php foreach ($statuses as $st): ?>
+            <li><a href="index.php?status=<?= $st->id ?>"><span class="swatch seg-<?= $st->id ?>" aria-hidden="true"></span><?= e($st->name) ?> <strong><?= $st->taskCount ?></strong></a></li>
+        <?php endforeach; ?>
+    </ul>
 </section>
 
 <div class="grid-2">
@@ -85,13 +88,13 @@ require __DIR__ . '/includes/header.php';
             <ul class="mini-list">
                 <?php foreach (array_slice($overdue, 0, 5) as $t): ?>
                     <li>
+                        <time datetime="<?= e($t['dueDate']) ?>"><?= e(date('j M', strtotime($t['dueDate']))) ?></time>
                         <a href="task.php?id=<?= (int)$t['idTask'] ?>"><?= e($t['title']) ?></a>
-                        <span class="badge badge-danger"><?= fmt_date($t['dueDate']) ?></span>
                     </li>
                 <?php endforeach; ?>
             </ul>
         <?php else: ?>
-            <p class="muted">Nothing overdue. Well done!</p>
+            <p class="muted">Nothing is overdue.</p>
         <?php endif; ?>
     </section>
     <section class="panel" aria-labelledby="upcoming-title">
@@ -100,13 +103,13 @@ require __DIR__ . '/includes/header.php';
             <ul class="mini-list">
                 <?php foreach (array_slice($upcoming, 0, 5) as $t): ?>
                     <li>
+                        <time datetime="<?= e($t['dueDate']) ?>"><?= e(date('j M', strtotime($t['dueDate']))) ?></time>
                         <a href="task.php?id=<?= (int)$t['idTask'] ?>"><?= e($t['title']) ?></a>
-                        <span class="badge badge-warning"><?= fmt_date($t['dueDate']) ?></span>
                     </li>
                 <?php endforeach; ?>
             </ul>
         <?php else: ?>
-            <p class="muted">No task due this week.</p>
+            <p class="muted">Nothing is due this week.</p>
         <?php endif; ?>
     </section>
 </div>
@@ -166,7 +169,7 @@ require __DIR__ . '/includes/header.php';
         <p class="empty">No task matches these filters. <a href="task.php">Create a task</a> or <a href="index.php?reset=1">clear the filters</a>.</p>
     <?php else: ?>
     <div class="table-wrap">
-        <table class="task-table">
+        <table class="task-table ledger">
             <caption class="sr-only">Task list, sorted by <?= e($filters['sort']) ?> (<?= e($filters['dir']) ?>ending)</caption>
             <thead>
                 <tr>
@@ -207,10 +210,10 @@ require __DIR__ . '/includes/header.php';
                             <span class="muted">—</span>
                         <?php endif; ?>
                     </td>
-                    <td data-label="Priority"><span class="badge prio-<?= (int)$t['idPriority'] ?>"><?= e($t['priority']) ?></span></td>
+                    <td data-label="Priority"><span class="prio prio-<?= (int)$t['idPriority'] ?>"><?= e($t['priority']) ?></span></td>
                     <td data-label="Due date">
                         <?= fmt_date($t['dueDate']) ?>
-                        <?php if ($isOverdue): ?><span class="badge badge-danger">Overdue</span><?php endif; ?>
+                        <?php if ($isOverdue): ?><span class="overdue-label">Overdue</span><?php endif; ?>
                     </td>
                     <td data-label="Progress">
                         <div class="progress-cell">
@@ -231,27 +234,27 @@ require __DIR__ . '/includes/header.php';
                         </form>
                     </td>
                     <td class="row-actions no-print" data-label="Actions">
-                        <a class="btn btn-small" href="task.php?id=<?= $id ?>">Edit</a>
+                        <a class="btn-text" href="task.php?id=<?= $id ?>">Edit</a>
                         <?php if ($t['archived']): ?>
                             <form method="post" action="actions.php" class="inline-form">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="unarchive">
                                 <input type="hidden" name="id" value="<?= $id ?>">
-                                <button type="submit" class="btn btn-small">Restore</button>
+                                <button type="submit" class="btn-text">Restore</button>
                             </form>
                         <?php elseif ($isFinished): ?>
                             <form method="post" action="actions.php" class="inline-form">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="archive">
                                 <input type="hidden" name="id" value="<?= $id ?>">
-                                <button type="submit" class="btn btn-small">Archive</button>
+                                <button type="submit" class="btn-text">Archive</button>
                             </form>
                         <?php endif; ?>
                         <form method="post" action="actions.php" class="inline-form" data-confirm="Delete the task &quot;<?= e($t['title']) ?>&quot;? This cannot be undone.">
                             <?= csrf_field() ?>
                             <input type="hidden" name="action" value="delete">
                             <input type="hidden" name="id" value="<?= $id ?>">
-                            <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                            <button type="submit" class="btn-text btn-text-danger">Delete</button>
                         </form>
                     </td>
                 </tr>
