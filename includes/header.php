@@ -16,12 +16,11 @@ if ($current === 'task.php' && isset($_GET['id'])) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Personal task manager built with PHP and MySQL">
-<meta name="theme-color" content="#10243e">
+<meta name="theme-color" content="#0f3029">
 <title><?= e($pageTitle ?? 'Task Manager') ?> – Task Manager</title>
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=4">
+<link rel="preload" href="assets/fonts/franklin-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css?v=5">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>

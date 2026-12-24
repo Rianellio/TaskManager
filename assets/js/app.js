@@ -94,18 +94,18 @@
     }
 
     var data = JSON.parse(dataElement.textContent);
-    var ink = '#14202e';
-    var navy = '#16365c';
-    var blue = '#2f6fb0';
-    var green = '#1d7a55';
-    var palette = [navy, blue, '#7aa3cf', green, '#b07d1f', '#a3392f', '#5b6b7d', '#b9c6d4'];
-    var statusColors = { 1: '#9fb3c8', 2: blue, 3: green, 4: '#c4ccd5' };
-    var priorityColors = { 1: '#a3392f', 2: '#b07d1f', 3: navy, 4: '#7aa3cf', 5: '#b9c6d4' };
+    var ink = '#1b1f1d';
+    var navy = '#17594a';
+    var blue = '#b8913a';
+    var green = '#17594a';
+    var palette = ['#17594a', '#b8913a', '#6f9c8c', '#3f4a45', '#c96f4a', '#8c7aa8', '#a9b8b0', '#d9c48f'];
+    var statusColors = { 1: '#a9b8b0', 2: '#b8913a', 3: '#17594a', 4: '#d3d0c7' };
+    var priorityColors = { 1: '#a33a2c', 2: '#b8913a', 3: '#17594a', 4: '#6f9c8c', 5: '#c9c6bc' };
 
     Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
     Chart.defaults.font.size = 12;
-    Chart.defaults.color = '#556170';
-    Chart.defaults.borderColor = '#e3e7ec';
+    Chart.defaults.color = '#5d635f';
+    Chart.defaults.borderColor = '#e7e5df';
     Chart.defaults.maintainAspectRatio = false;
     Chart.defaults.plugins.legend.labels.boxWidth = 10;
     Chart.defaults.plugins.legend.labels.boxHeight = 10;
@@ -165,7 +165,7 @@
             labels: labels(data.priority),
             datasets: [{ label: 'Tasks', data: totals(data.priority), backgroundColor: colorsFor(data.priority, priorityColors), borderRadius: 2, maxBarThickness: 40 }]
         },
-        options: { onClick: goTo('priority', data.priority), onHover: pointer, plugins: { legend: { display: false } }, scales: { y: integerAxis } }
+        options: { onClick: goTo('priority', data.priority), onHover: pointer, plugins: { legend: { display: false } }, scales: { y: integerAxis, x: { ticks: { maxRotation: 0, autoSkip: false, font: { size: 11 } } } } }
     });
 
     create('chart-category', {
@@ -191,8 +191,8 @@
         data: {
             labels: data.monthly.map(function (m) { return m.label; }),
             datasets: [
-                { label: 'Created', data: data.monthly.map(function (m) { return m.created; }), borderColor: navy, backgroundColor: 'rgba(22, 54, 92, .07)', fill: true, borderWidth: 2, pointRadius: 2.5, tension: 0 },
-                { label: 'Completed', data: data.monthly.map(function (m) { return m.completed; }), borderColor: green, backgroundColor: green, borderWidth: 2, pointRadius: 2.5, tension: 0 }
+                { label: 'Created', data: data.monthly.map(function (m) { return m.created; }), borderColor: navy, backgroundColor: 'rgba(23, 89, 74, .07)', fill: true, borderWidth: 2, pointRadius: 2.5, tension: 0 },
+                { label: 'Completed', data: data.monthly.map(function (m) { return m.completed; }), borderColor: blue, backgroundColor: blue, borderWidth: 2, pointRadius: 2.5, tension: 0 }
             ]
         },
         options: { interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom' } }, scales: { y: integerAxis } }
