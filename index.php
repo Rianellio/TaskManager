@@ -55,7 +55,6 @@ require __DIR__ . '/includes/header.php';
         <p class="muted"><?= e(date('l, j F Y')) ?></p>
     </div>
     <div class="page-actions no-print">
-        <a class="btn btn-primary" href="task.php">New task</a>
         <a class="btn" href="export.php">Export CSV</a>
         <button type="button" class="btn" data-print>Print</button>
     </div>
@@ -96,7 +95,6 @@ require __DIR__ . '/includes/header.php';
                 <thead>
                     <tr>
                         <th scope="col"<?= aria_sort('title', $filters) ?>><?= sort_link('title', 'Task', $filters) ?></th>
-                        <th scope="col"<?= aria_sort('category', $filters) ?>><?= sort_link('category', 'Category', $filters) ?></th>
                         <th scope="col"<?= aria_sort('priority', $filters) ?>><?= sort_link('priority', 'Priority', $filters) ?></th>
                         <th scope="col" class="num"<?= aria_sort('due', $filters) ?>><?= sort_link('due', 'Due date', $filters) ?></th>
                         <th scope="col"<?= aria_sort('progress', $filters) ?>><?= sort_link('progress', 'Progress', $filters) ?></th>
@@ -117,6 +115,7 @@ require __DIR__ . '/includes/header.php';
                         <td data-label="Task" class="cell-title">
                             <a class="task-title" href="task.php?id=<?= $id ?>"><?= e($t['title']) ?></a>
                             <?php if ($t['archived']): ?><span class="badge">Archived</span><?php endif; ?>
+                            <?php if ($t['idCategory'] !== null): ?><a class="task-cat" href="index.php?category=<?= (int)$t['idCategory'] ?>"><?= e($t['category']) ?></a><?php endif; ?>
                             <?php if ($t['description']): ?><p class="task-desc"><?= e($t['description']) ?></p><?php endif; ?>
                             <?php if ($t['tags']): ?>
                                 <p class="tags">
@@ -124,13 +123,6 @@ require __DIR__ . '/includes/header.php';
                                         <a class="tag" href="index.php?tag=<?= (int)($tagIds[$tagName] ?? 0) ?>">#<?= e($tagName) ?></a>
                                     <?php endforeach; ?>
                                 </p>
-                            <?php endif; ?>
-                        </td>
-                        <td data-label="Category">
-                            <?php if ($t['idCategory'] !== null): ?>
-                                <a href="index.php?category=<?= (int)$t['idCategory'] ?>"><?= e($t['category']) ?></a>
-                            <?php else: ?>
-                                <span class="muted">—</span>
                             <?php endif; ?>
                         </td>
                         <td data-label="Priority"><span class="prio prio-<?= (int)$t['idPriority'] ?>"><?= e($t['priority']) ?></span></td>
@@ -173,27 +165,27 @@ require __DIR__ . '/includes/header.php';
                                     <button type="submit" class="btn btn-small js-hide">Apply</button>
                                 </form>
                             </details>
-                            <a class="btn-text" href="task.php?id=<?= $id ?>">Edit</a>
+                            <a class="icon-btn" href="task.php?id=<?= $id ?>" title="Edit"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span class="sr-only">Edit <?= e($t['title']) ?></span></a>
                             <?php if ($t['archived']): ?>
                                 <form method="post" action="actions.php" class="inline-form">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="unarchive">
                                     <input type="hidden" name="id" value="<?= $id ?>">
-                                    <button type="submit" class="btn-text">Restore</button>
+                                    <button type="submit" class="icon-btn" title="Restore"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg><span class="sr-only">Restore <?= e($t['title']) ?></span></button>
                                 </form>
                             <?php elseif ($isFinished): ?>
                                 <form method="post" action="actions.php" class="inline-form">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="action" value="archive">
                                     <input type="hidden" name="id" value="<?= $id ?>">
-                                    <button type="submit" class="btn-text">Archive</button>
+                                    <button type="submit" class="icon-btn" title="Archive"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4"/></svg><span class="sr-only">Archive <?= e($t['title']) ?></span></button>
                                 </form>
                             <?php endif; ?>
                             <form method="post" action="actions.php" class="inline-form" data-confirm="Delete the task &quot;<?= e($t['title']) ?>&quot;? This cannot be undone.">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="id" value="<?= $id ?>">
-                                <button type="submit" class="btn-text btn-text-danger">Delete</button>
+                                <button type="submit" class="icon-btn icon-btn-danger" title="Delete"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/></svg><span class="sr-only">Delete <?= e($t['title']) ?></span></button>
                             </form>
                         </td>
                     </tr>

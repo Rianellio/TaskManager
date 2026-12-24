@@ -1,7 +1,35 @@
 (function () {
     'use strict';
 
-    document.documentElement.classList.add('js');
+    var root = document.documentElement;
+    root.classList.add('js');
+
+    function cssVar(name) {
+        return getComputedStyle(root).getPropertyValue(name).trim();
+    }
+
+    var toggle = document.querySelector('[data-theme-toggle]');
+    function showTheme() {
+        var dark = root.getAttribute('data-theme') === 'dark';
+        if (toggle) {
+            toggle.setAttribute('aria-pressed', dark ? 'true' : 'false');
+            toggle.querySelector('[data-theme-label]').textContent = dark ? 'Light mode' : 'Dark mode';
+        }
+    }
+    if (toggle) {
+        toggle.addEventListener('click', function () {
+            var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try {
+                localStorage.setItem('theme', next);
+            } catch (e) {}
+            showTheme();
+            if (document.getElementById('stats-data')) {
+                window.location.reload();
+            }
+        });
+    }
+    showTheme();
 
     document.querySelectorAll('input[data-autosubmit]').forEach(function (input) {
         input.addEventListener('change', function () {
@@ -94,18 +122,19 @@
     }
 
     var data = JSON.parse(dataElement.textContent);
-    var ink = '#1b1f1d';
-    var navy = '#17594a';
-    var blue = '#b8913a';
-    var green = '#17594a';
-    var palette = ['#17594a', '#b8913a', '#6f9c8c', '#3f4a45', '#c96f4a', '#8c7aa8', '#a9b8b0', '#d9c48f'];
-    var statusColors = { 1: '#a9b8b0', 2: '#b8913a', 3: '#17594a', 4: '#d3d0c7' };
-    var priorityColors = { 1: '#a33a2c', 2: '#b8913a', 3: '#17594a', 4: '#6f9c8c', 5: '#c9c6bc' };
+    var ink = root.getAttribute('data-theme') === 'dark' ? '#000000' : '#1b1f1d';
+    var isDark = root.getAttribute('data-theme') === 'dark';
+    var navy = isDark ? '#3aa385' : '#17594a';
+    var blue = isDark ? '#d6b264' : '#b8913a';
+    var green = navy;
+    var palette = [navy, blue, '#6f9c8c', isDark ? '#8a9690' : '#3f4a45', '#c96f4a', '#8c7aa8', '#a9b8b0', '#d9c48f'];
+    var statusColors = { 1: '#a9b8b0', 2: blue, 3: navy, 4: isDark ? '#4a5550' : '#d3d0c7' };
+    var priorityColors = { 1: isDark ? '#e0705f' : '#a33a2c', 2: blue, 3: navy, 4: '#6f9c8c', 5: '#c9c6bc' };
 
     Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
     Chart.defaults.font.size = 12;
-    Chart.defaults.color = '#5d635f';
-    Chart.defaults.borderColor = '#e7e5df';
+    Chart.defaults.color = cssVar('--muted');
+    Chart.defaults.borderColor = cssVar('--line');
     Chart.defaults.maintainAspectRatio = false;
     Chart.defaults.plugins.legend.labels.boxWidth = 10;
     Chart.defaults.plugins.legend.labels.boxHeight = 10;
@@ -154,7 +183,7 @@
         type: 'doughnut',
         data: {
             labels: labels(data.status),
-            datasets: [{ data: totals(data.status), backgroundColor: colorsFor(data.status, statusColors), borderWidth: 2, borderColor: '#fff' }]
+            datasets: [{ data: totals(data.status), backgroundColor: colorsFor(data.status, statusColors), borderWidth: 2, borderColor: cssVar('--surface') }]
         },
         options: { cutout: '62%', onClick: goTo('status', data.status), onHover: pointer, plugins: { legend: { position: 'bottom' } } }
     });
@@ -172,7 +201,7 @@
         type: 'doughnut',
         data: {
             labels: labels(data.category),
-            datasets: [{ data: totals(data.category), backgroundColor: colorsFor(data.category), borderWidth: 2, borderColor: '#fff' }]
+            datasets: [{ data: totals(data.category), backgroundColor: colorsFor(data.category), borderWidth: 2, borderColor: cssVar('--surface') }]
         },
         options: { cutout: '62%', onClick: goTo('category', data.category), onHover: pointer, plugins: { legend: { position: 'bottom' } } }
     });
@@ -191,7 +220,7 @@
         data: {
             labels: data.monthly.map(function (m) { return m.label; }),
             datasets: [
-                { label: 'Created', data: data.monthly.map(function (m) { return m.created; }), borderColor: navy, backgroundColor: 'rgba(23, 89, 74, .07)', fill: true, borderWidth: 2, pointRadius: 2.5, tension: 0 },
+                { label: 'Created', data: data.monthly.map(function (m) { return m.created; }), borderColor: navy, backgroundColor: isDark ? 'rgba(58, 163, 133, .12)' : 'rgba(23, 89, 74, .07)', fill: true, borderWidth: 2, pointRadius: 2.5, tension: 0 },
                 { label: 'Completed', data: data.monthly.map(function (m) { return m.completed; }), borderColor: blue, backgroundColor: blue, borderWidth: 2, pointRadius: 2.5, tension: 0 }
             ]
         },
